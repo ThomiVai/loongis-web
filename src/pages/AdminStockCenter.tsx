@@ -1,3 +1,4 @@
+import { SalesStockEditor } from "../components/SalesStockEditor";
 import { getPurchaseTemplates, savePurchaseTemplate, deletePurchaseTemplate, type PurchaseTemplate } from "../services/adminStockApi";
 import {
   useEffect,
@@ -782,6 +783,8 @@ export function AdminStockCenter() {
             {success}
           </div>
         )}
+
+        <SalesStockEditor />
 
         <section className="admin-stock__summary">
           <article>
