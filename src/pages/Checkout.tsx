@@ -768,6 +768,8 @@ export function Checkout() {
           "------------------------------",
 
           `Pedido #${createdOrder.orderNumber} registrado en Loongis`,
+
+          "Los datos y precios oficiales de productos se verifican en el panel de Loongis.",
         );
 
         /* ========================================
