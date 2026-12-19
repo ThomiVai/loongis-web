@@ -1,7 +1,8 @@
+import { OrderStatusDialog } from "../components/OrderStatusDialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import type { ProtectedAdminOutletContext } from "../components/ProtectedAdminRoute";
-import { getAdminOrders, updateAdminKitchenStatus } from "../services/adminOrdersApi";
+import { getAdminOrders, updateAdminKitchenStatus, updateAdminOrderStatus } from "../services/adminOrdersApi";
 import { getAdminProducts } from "../services/adminProductsApi";
 import type { AdminKitchenStatus, AdminOrder } from "../services/adminOrdersApi";
 import { getAdminToken, removeAdminToken } from "../utils/adminSession";
@@ -66,6 +67,8 @@ export function AdminKitchen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [cancelOrder, setCancelOrder] = useState<AdminOrder | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
@@ -170,6 +173,31 @@ export function AdminKitchen() {
     }
   };
 
+  const handleCancel = async (restoreInventory: boolean, reason: string) => {
+    if (!token || !cancelOrder || updatingId) return;
+    setUpdatingId(cancelOrder._id);
+    setCancelError(null);
+    try {
+      const updated = await updateAdminOrderStatus(cancelOrder._id, token, "cancelled", {
+        restoreInventory,
+        reason: reason || undefined,
+      });
+      setOrders((current) => current.map((item) => item._id === updated._id ? updated : item));
+      setLastUpdated(new Date());
+      setCancelOrder(null);
+    } catch (cancelFailure) {
+      const message = cancelFailure instanceof Error ? cancelFailure.message : "No se pudo cancelar el pedido.";
+      if (isAuthError(message)) {
+        removeAdminToken();
+        navigate("/admin/login", { replace: true });
+        return;
+      }
+      setCancelError(message);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const lanes: { id: LaneStatus; title: string; helper: string }[] = [
     { id: "new", title: "Nuevos", helper: "Esperan aceptación" },
     { id: "preparing", title: "En preparación", helper: "Ya aceptados por cocina" },
@@ -178,6 +206,17 @@ export function AdminKitchen() {
 
   return (
     <main className="admin-dashboard admin-kitchen-page">
+      {cancelOrder && (
+        <OrderStatusDialog
+          key={cancelOrder._id}
+          order={cancelOrder}
+          status="cancelled"
+          busy={updatingId !== null}
+          error={cancelError}
+          onClose={() => { setCancelOrder(null); setCancelError(null); }}
+          onConfirm={(restore, reason) => void handleCancel(restore, reason)}
+        />
+      )}
       <div className="admin-dashboard__container">
         <header className="admin-dashboard__header admin-kitchen__header">
           <div>
@@ -301,14 +340,24 @@ export function AdminKitchen() {
                             <Link to={`/admin/pedidos/${order._id}`}>Ver ficha</Link>
                           </footer>
 
-                          <button
-                            type="button"
-                            className="admin-kitchen-card__action"
-                            onClick={() => void handleAdvance(order, lane.id)}
-                            disabled={updatingId !== null}
-                          >
-                            {updatingId === order._id ? "Guardando…" : getActionLabel(lane.id)}
-                          </button>
+                          <div className="admin-kitchen-card__actions">
+                            <button
+                              type="button"
+                              className="admin-kitchen-card__action"
+                              onClick={() => void handleAdvance(order, lane.id)}
+                              disabled={updatingId !== null}
+                            >
+                              {updatingId === order._id ? "Guardando…" : getActionLabel(lane.id)}
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-kitchen-card__cancel"
+                              disabled={updatingId !== null}
+                              onClick={() => { setCancelError(null); setCancelOrder(order); }}
+                            >
+                              Eliminar pedido
+                            </button>
+                          </div>
                         </article>
                       ))}
                     </div>
