@@ -149,7 +149,28 @@
 .admin-kitchen-item__content .admin-kitchen-item__choice { margin-top: 4px; }
 .admin-kitchen-item__content .admin-kitchen-item__modifier, .admin-kitchen-item__content .admin-kitchen-item__note { overflow-wrap: anywhere; }
 @media (max-width: 720px) {
-  .admin-kitchen-card__action { align-self: auto; }
-  .admin-kitchen-item--with-image { grid-template-columns: 68px minmax(0, 1fr); gap: 10px; }
-  .admin-kitchen-item__image { width: 68px; height: 68px; }
+  .admin-kitchen-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "customer" "items" "note" "footer" "action";
+    gap: 10px;
+    padding: 12px;
+    min-width: 0;
+  }
+  .admin-kitchen-card > * { min-width: 0; }
+  .admin-kitchen-card__header { gap: 8px; }
+  .admin-kitchen-card__customer { flex-wrap: wrap; }
+  .admin-kitchen-card__items { grid-template-columns: minmax(0, 1fr); }
+  .admin-kitchen-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid #e5eaf2;
+  }
+  .admin-kitchen-card__action { align-self: auto; width: 100%; min-height: 48px; }
+  .admin-kitchen-item--with-image { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+  .admin-kitchen-item__image { width: 56px; height: 56px; }
+  .admin-kitchen-item__content h5 { overflow-wrap: break-word; }
 }
