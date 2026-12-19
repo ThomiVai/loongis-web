@@ -75,7 +75,12 @@ export function Home({ introActive = false }: { introActive?: boolean }) {
 
   return (
     <main id="inicio">
-      <Hero introActive={introActive} />
+      <Hero
+        introActive={introActive}
+        showDailyPromo={!loading && !error && products.some(
+          (product) => product.category === "combos" && product.dailyPromo === true && product.available !== false,
+        )}
+      />
 
       <Categories />
 
