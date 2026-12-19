@@ -51,6 +51,7 @@ export type Product = {
   imageAlt: string;
   category?: ProductCategory;
   available?: boolean;
+  unavailableSizeIds?: string[];
   featured?: boolean;
   dailyPromo?: boolean;
   ingredients?: string[];
