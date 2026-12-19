@@ -1,0 +1,8 @@
+.sales-stock-editor { padding: 20px; margin: 18px 0; border: 1px solid #dbe3ef; border-radius: 16px; background: #fff; }
+.sales-stock-editor h2 { margin: 0 0 8px; }
+.sales-stock-editor__fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 12px; }
+.sales-stock-editor label { display: grid; gap: 6px; font-weight: 600; }
+.sales-stock-editor input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #aebbd0; border-radius: 8px; font: inherit; }
+.sales-stock-editor__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.sales-stock-editor button { padding: 10px 16px; border: 1px solid #075fea; border-radius: 9px; background: #075fea; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.sales-stock-editor button:disabled { opacity: .6; cursor: wait; }
