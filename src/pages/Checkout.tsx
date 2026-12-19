@@ -1,5 +1,7 @@
 import { readOrderReceipt, saveOrderReceipt, clearOrderReceipt, type OrderReceipt } from "../utils/orderAttempt";
 import {
+  useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -312,6 +314,7 @@ function createProductMessage(
 export function Checkout() {
   const {
     cart,
+    clearCart,
   } = useCart();
 
   const checkoutItems =
@@ -324,6 +327,20 @@ export function Checkout() {
   } = useStoreStatus();
 
   const [receipt,setReceipt] = useState<OrderReceipt|null>(readOrderReceipt);
+  const receiptRef = useRef(receipt);
+  const submittingRef = useRef(false);
+
+  useEffect(() => {
+    const restoreReceipt = () => {
+      const saved = readOrderReceipt();
+      if (saved) {
+        receiptRef.current = saved;
+        setReceipt(saved);
+      }
+    };
+    window.addEventListener("pageshow", restoreReceipt);
+    return () => window.removeEventListener("pageshow", restoreReceipt);
+  }, []);
   const [
     form,
     setForm,
@@ -452,6 +469,13 @@ export function Checkout() {
         FormEvent<HTMLFormElement>,
     ) => {
       event.preventDefault();
+      const existing = receiptRef.current ?? readOrderReceipt();
+      if (existing) {
+        receiptRef.current = existing;
+        setReceipt(existing);
+        return;
+      }
+      if (submittingRef.current) return;
 
       const customerName =
         form.customerName.trim();
@@ -499,6 +523,7 @@ export function Checkout() {
         return;
       }
 
+      submittingRef.current = true;
       setOrderError(null);
       setSubmittingOrder(true);
 
@@ -797,7 +822,10 @@ export function Checkout() {
         ======================================== */
 
         const registered = {orderNumber:createdOrder.orderNumber,whatsappUrl,expires:Date.now()+8*60*60*1000};
-        saveOrderReceipt(registered);setReceipt(registered);
+        receiptRef.current = registered;
+        saveOrderReceipt(registered);
+        setReceipt(registered);
+        clearCart();
         window.location.assign(whatsappUrl);
       } catch (error) {
         setOrderError(
@@ -806,6 +834,7 @@ export function Checkout() {
             : "No se pudo registrar el pedido. Intentá nuevamente.",
         );
       } finally {
+        submittingRef.current = false;
         setSubmittingOrder(
           false,
         );
@@ -817,7 +846,22 @@ export function Checkout() {
   ======================================== */
 
   if (receipt) {
-    return <main className="checkout-page"><div className="checkout-page__container"><section className="checkout-empty" aria-labelledby="receipt-title"><h1 id="receipt-title">Pedido #{receipt.orderNumber} registrado</h1><p>Falta la confirmación del local. Si todavía no lo hiciste, enviá el mensaje preparado por WhatsApp para coordinar el envío y el total.</p><a className="checkout-empty__button" href={receipt.whatsappUrl}>Volver a WhatsApp con este pedido</a><p>Este enlace retoma el pedido existente. No registra otro.</p><Link to="/menu">Volver al menú</Link><p><button type="button" onClick={()=>{if(window.confirm("¿Empezar otro pedido? El anterior seguirá registrado; esto no lo cancela. Revisá el carrito antes de enviarlo.")){clearOrderReceipt();setReceipt(null);}}}>Empezar otro pedido</button></p></section></div></main>;
+    return (
+      <main className="checkout-page">
+        <div className="checkout-page__container">
+          <section className="checkout-empty" aria-labelledby="receipt-title">
+            <h1 id="receipt-title">Pedido #{receipt.orderNumber} registrado</h1>
+            <p>Tu pedido ya llegó al panel de Loongis. Enviá el mensaje por WhatsApp para coordinar el envío y el total con el local.</p>
+            <a className="checkout-empty__button" href={receipt.whatsappUrl}>Volver a WhatsApp con este pedido</a>
+            <p>Este enlace usa el mismo pedido y no registra otro.</p>
+            <Link to="/menu" onClick={() => {
+              clearOrderReceipt();
+              receiptRef.current = null;
+            }}>Volver al menú para hacer otro pedido</Link>
+          </section>
+        </div>
+      </main>
+    );
   }
   if (
     checkoutItems.length ===
