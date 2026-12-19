@@ -174,3 +174,30 @@
   .admin-kitchen-item__image { width: 56px; height: 56px; }
   .admin-kitchen-item__content h5 { overflow-wrap: break-word; }
 }
+
+.admin-kitchen-card__actions {
+  grid-area: action;
+  align-self: end;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-kitchen-card__actions .admin-kitchen-card__action { grid-area: auto; min-width: 0; }
+.admin-kitchen-card__cancel {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid #dfb4b0;
+  border-radius: 10px;
+  background: #fff;
+  color: #a12a22;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-kitchen-card__cancel:hover:not(:disabled) { background: #fff0ee; }
+.admin-kitchen-card__cancel:focus-visible { outline: 2px solid #a12a22; outline-offset: 2px; }
+.admin-kitchen-card__cancel:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 720px) {
+  .admin-kitchen-card__actions { align-self: auto; }
+}
