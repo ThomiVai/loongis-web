@@ -130,7 +130,7 @@ function getInitialSizeId(
   */
 
   if (
-    storedSizeId &&
+    storedSizeId && !product.unavailableSizeIds?.includes(storedSizeId) &&
     product.sizeOptions?.some(
       (option) =>
         option.id ===
@@ -146,9 +146,8 @@ function getInitialSizeId(
     normal por defecto.
   */
 
-  return getDefaultSizeId(
-    product.sizeOptions,
-  );
+  const availableOptions = product.sizeOptions?.filter(option => !product.unavailableSizeIds?.includes(option.id));
+  return getDefaultSizeId(availableOptions);
 }
 
 /* ========================================
@@ -763,6 +762,7 @@ function ProductDetailContent({
                                 checked={
                                   isSelected
                                 }
+                                disabled={product.unavailableSizeIds?.includes(option.id)}
                                 onChange={() =>
                                   handleSizeChange(
                                     option.id,
@@ -778,7 +778,7 @@ function ProductDetailContent({
                                 </strong>
 
                                 <small>
-                                  {option.priceModifier ===
+                                  {product.unavailableSizeIds?.includes(option.id) ? "Sin stock" : option.priceModifier ===
                                   0
                                     ? "Precio base"
                                     : option.priceModifier >
@@ -979,7 +979,7 @@ function ProductDetailContent({
               ============================= */}
 
               {product.available !==
-              false ? (
+              false && !product.unavailableSizeIds?.includes(selectedSizeId) ? (
                 isEditing ? (
                   <button
                     className="product-detail__add-button"

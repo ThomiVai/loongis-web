@@ -71,6 +71,7 @@ export type AdminOrder = {
   total: number;
   status: AdminOrderStatus;
   kitchenStatus?: AdminKitchenStatus;
+  salesStockReservation?: { doubleBurgers: number; friesCommon: number; friesCheddar: number; friesLuck: number };
   inventoryTrackingStatus?:
     | "not_enabled"
     | "deducted"

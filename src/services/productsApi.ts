@@ -7,6 +7,7 @@ import type {
 
 import {
   getProductAvailability,
+  applyProductAvailability,
 } from "./inventoryAvailabilityApi";
 import {
   productImageUrl,
@@ -563,28 +564,7 @@ async function fetchProducts():
   const availability =
     await getProductAvailability();
 
-  const availabilityByLegacyId =
-    new Map(
-      availability
-        .filter(
-          (item) =>
-            item.legacyId !==
-            undefined,
-        )
-        .map((item) => [
-          item.legacyId as number,
-          item.available,
-        ]),
-    );
-
-  const productsWithAvailability =
-    products.map((product) => ({
-      ...product,
-      available:
-        availabilityByLegacyId.get(
-          product.id,
-        ) ?? product.available,
-    }));
+  const productsWithAvailability = products.map(product => applyProductAvailability(product, availability));
 
   saveProductsCache(
     productsWithAvailability,
@@ -671,16 +651,7 @@ async function fetchProductById(
   const availability =
     await getProductAvailability();
 
-  return {
-    ...product,
-    available:
-      availability.find(
-        (item) =>
-          item.legacyId ===
-          product.id,
-      )?.available ??
-      product.available,
-  };
+  return applyProductAvailability(product, availability);
 }
 
 /* ========================================

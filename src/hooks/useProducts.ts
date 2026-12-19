@@ -1,3 +1,4 @@
+import { getProductAvailability, applyProductAvailability } from "../services/inventoryAvailabilityApi";
 import {
   useEffect,
   useState,
@@ -143,8 +144,14 @@ export function useProducts() {
     }
 
     void loadProducts();
+    const interval = window.setInterval(() => {
+      void getProductAvailability().then(availability => {
+        if (isMounted) setProducts(current => current.map(product => applyProductAvailability(product, availability)));
+      }).catch(() => {});
+    }, 20000);
 
     return () => {
+      window.clearInterval(interval);
       isMounted = false;
     };
   }, []);
