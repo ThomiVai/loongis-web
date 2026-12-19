@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import "../styles/Hero.css";
 
-export function Hero({ introActive = false }: { introActive?: boolean }) {
+export function Hero({ introActive = false, showDailyPromo = false }: { introActive?: boolean; showDailyPromo?: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
   const [animationKey, setAnimationKey] = useState(0);
 
@@ -55,7 +55,7 @@ export function Hero({ introActive = false }: { introActive?: boolean }) {
 
                 <div className="product-hero-actions">
                   <Link className="hero-menu-button" to="/menu">Ver menú</Link>
-                  <Link className="hero-promo-button" to="/#combos">Promo del día</Link>
+                  {showDailyPromo && <Link className="hero-promo-button" to="/#combos">Promo del día</Link>}
                 </div>
               </div>
 
