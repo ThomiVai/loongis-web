@@ -21,6 +21,7 @@ import {
 } from "../config/contact";
 
 import { useCart } from "../hooks/useCart";
+import { getDailyComboImage } from "../utils/dailyComboImage";
 
 import {
   useStoreStatus,
@@ -105,6 +106,8 @@ type CheckoutCartItem = {
   image?: string;
 
   imageAlt?: string;
+
+  dailyPromo?: boolean;
 
   price: number;
 
@@ -1237,6 +1240,20 @@ export function Checkout() {
                       customization.size,
                     );
 
+                  const dailyBurger = customization.choices.find(
+                    (choice) => choice.option.kind === "burger",
+                  )?.option;
+                  const dailyBeverage = customization.choices.find(
+                    (choice) => choice.option.kind === "beverage",
+                  )?.option;
+                  const dailyImage = item.dailyPromo
+                    ? getDailyComboImage(dailyBurger, dailyBeverage)
+                    : undefined;
+                  const summaryImage = dailyImage ?? item.image;
+                  const summaryImageAlt = dailyImage
+                    ? `Combo del día con ${dailyBurger?.label ?? "hamburguesa"}, papas y ${dailyBeverage?.label ?? "bebida"}`
+                    : item.imageAlt ?? item.name;
+
                   const itemKey =
                     item.cartItemId ??
                     item.id;
@@ -1251,16 +1268,11 @@ export function Checkout() {
                         itemKey
                       }
                     >
-                      {item.image && (
+                      {summaryImage && (
                         <img
                           className="checkout-summary__item-image"
-                          src={
-                            item.image
-                          }
-                          alt={
-                            item.imageAlt ??
-                            item.name
-                          }
+                          src={summaryImage}
+                          alt={summaryImageAlt}
                         />
                       )}
 
