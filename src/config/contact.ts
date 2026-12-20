@@ -1,5 +1,5 @@
 export const LOONGIS_WHATSAPP_NUMBER =
-  "5491166273226";
+  "5491169158179";
 
 export const LOONGIS_WHATSAPP_URL =
   `https://wa.me/${LOONGIS_WHATSAPP_NUMBER}`;
